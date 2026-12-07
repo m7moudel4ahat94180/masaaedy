@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مساعدي</title>
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#14213d;--mute:#5d6b82;--acc:#2a6f97;--acc2:#e3eef6;--me:#2a6f97;--meink:#fff;--line:#d5dde8}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1722;--card:#18222f;--ink:#e6edf5;--mute:#92a1b6;--acc:#5aa9d6;--acc2:#1f3346;--me:#2b5f84;--meink:#fff;--line:#2a3a4d}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Cairo,"Segoe UI",Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;flex:1}
+button,select,input,textarea{font:inherit;color:inherit}
+.ib{border:1px solid var(--line);background:var(--card);border-radius:10px;min-width:40px;height:40px;cursor:pointer;font-size:18px}
+.ib:hover{background:var(--acc2)}
+.ib.on{background:#c0392b;color:#fff;border-color:#c0392b}
+select{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 8px}
+main{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:12px}
+.empty{margin:auto;text-align:center;color:var(--mute);max-width:420px;line-height:1.9}
+.m{max-width:min(760px,92%);padding:10px 14px;border-radius:16px;line-height:1.85;word-wrap:break-word;overflow-wrap:anywhere}
+.m.u{align-self:flex-start;background:var(--me);color:var(--meink);border-end-start-radius:4px}
+.m.a{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-end-end-radius:4px}
+.m.err{border-color:#c0392b;color:#c0392b}
+.m pre{direction:ltr;text-align:left;background:#0d1b2a;color:#e0ecf7;padding:10px;border-radius:10px;overflow-x:auto;font-size:13px;margin:8px 0;white-space:pre}
+.m code{direction:ltr;unicode-bidi:embed;background:var(--acc2);padding:1px 5px;border-radius:5px;font-size:.92em}
+.m pre code{background:none;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chip{background:var(--acc2);border-radius:999px;padding:3px 10px;font-size:12.5px;display:flex;gap:6px;align-items:center}
+.chip b{cursor:pointer;font-weight:400}
+.sp{font-size:12px;color:var(--mute);margin-top:4px;cursor:pointer;background:none;border:0;padding:0}
+footer{padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+#st{font-size:12.5px;color:var(--mute);min-height:18px;padding:0 4px}
+.row{display:flex;gap:6px;align-items:flex-end}
+textarea{flex:1;resize:none;max-height:160px;min-height:40px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);line-height:1.6}
+#send{background:var(--acc);color:#fff;border-color:var(--acc)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);width:min(520px,94vw);padding:16px;max-height:90vh}
+dialog::backdrop{background:#0007}
+dialog h3{margin:0 0 6px}
+.f{display:flex;flex-direction:column;gap:4px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:12px}
+.kr{display:flex;gap:6px;align-items:center;margin-top:4px}
+.kr input{flex:1;min-width:0}
+.kr .cpk{flex:0 0 auto;height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;cursor:pointer}
+.kr .cpk.ok{border-color:#2e7d32;color:#2e7d32}
+.f input[type=text],.f input[type=password],.f select{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);direction:ltr;text-align:left;width:100%;box-sizing:border-box;max-width:100%}
+.f a{color:var(--acc);font-size:13px}
+.ck{display:flex;gap:8px;align-items:center;margin:8px 0}
+.note{font-size:13px;color:var(--mute);line-height:1.8}
+#drop{position:fixed;inset:0;background:#2a6f97cc;color:#fff;display:none;align-items:center;justify-content:center;font-size:22px;z-index:9}
+</style>
+</head>
+<body>
+<header>
+  <h1>مساعدي</h1>
+  <select id="prov" title="المنصة"></select>
+  <button class="ib" id="new" title="محادثة جديدة">＋</button>
+  <button class="ib" id="gear" title="الإعدادات">⚙</button>
+</header>
+<main id="chat"></main>
+<footer>
+  <div id="st"></div>
+  <div class="chips" id="chips"></div>
+  <div class="row">
+    <button class="ib" id="att" title="إرفاق ملفات أو صور أو فيديو">📎</button>
+    <button class="ib" id="cam" title="تصوير">📷</button>
+    <textarea id="in" rows="1" placeholder="اسأل عن أي حاجة..."></textarea>
+    <button class="ib" id="mic" title="تكلم">🎤</button>
+    <button class="ib" id="send" title="إرسال">➤</button>
+  </div>
+  <input type="file" id="fi" multiple hidden>
+  <input type="file" id="fc" accept="image/*,video/*" capture hidden>
+</footer>
+<div id="drop">سيب الملفات هنا</div>
+
+<dialog id="dlg">
+  <h3>الإعدادات</h3>
+  <p class="note">المفاتيح بتتخزن على جهازك بس. كل منصة بتديك مفتاح مجاني من غير فيزا. محتاج مفتاح واحد على الأقل. Gemini هو الوحيد اللي بيفهم الفيديو والصوت وPDF.</p>
+  <div id="keys"></div>
+  <div class="f">
+    <label>لغة الكلام (الميكروفون)</label>
+    <select id="lang"><option value="ar-EG">عربي (مصر)</option><option value="ar-SA">عربي (فصحى)</option><option value="en-US">English</option></select>
+    <div class="ck"><input type="checkbox" id="spk"><label for="spk">اقرأ الردود بصوت عالي</label></div>
+    <div class="ck"><input type="checkbox" id="auto"><label for="auto">ابعت تلقائي لما أخلص كلام</label></div>
+  </div>
+  <button class="ib" style="width:100%" id="ok">حفظ</button>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const P={
+ gemini:{n:'Gemini',m:'gemini-3.5-flash-lite',l:'https://aistudio.google.com/apikey'},
+ mistral:{n:'Mistral',m:'mistral-small-latest',u:'https://api.mistral.ai/v1/chat/completions',l:'https://console.mistral.ai/api-keys'},
+ groq:{n:'Groq',m:'llama-3.3-70b-versatile',v:'meta-llama/llama-4-scout-17b-16e-instruct',u:'https://api.groq.com/openai/v1/chat/completions',l:'https://console.groq.com/keys'},
+ openrouter:{n:'OpenRouter',m:'openrouter/free',u:'https://openrouter.ai/api/v1/chat/completions',l:'https://openrouter.ai/keys'}
+};
+const DL={
+ mistral:['mistral-small-latest','mistral-large-latest','open-mistral-nemo','ministral-3b-2512'],
+ gemini:['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.8-flash','gemini-3.1-flash-lite','gemini-flash-lite-latest','gemini-flash-latest'],
+ groq:['llama-3.3-70b-versatile','llama-3.1-8b-instant','meta-llama/llama-4-scout-17b-16e-instruct','deepseek-r1-distill-llama-70b','qwen/qwen3-32b'],
+ openrouter:['openrouter/free','deepseek/deepseek-r1:free','meta-llama/llama-3.3-70b-instruct:free','google/gemma-3-27b-it:free','qwen/qwen3-235b-a22b:free','mistralai/mistral-small-3.2-24b-instruct:free']
+};
+const SYS='انت مساعد ذكي ودود. جاوب بنفس لغة ولهجة المستخدم، وبشكل واضح ومفيد.';
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+let S=ld('s',{}); S.p=S.p||'gemini'; S.k=S.k||{}; S.m=S.m||{}; S.lang=S.lang||'ar-EG';
+let msgs=ld('h',[]).map(m=>({...m,atts:(m.atts||[]).map(a=>({name:a.name,kind:'old'}))}));
+let pend=[],busy=false;
+const sv=()=>{try{localStorage.setItem('s',JSON.stringify(S));localStorage.setItem('h',JSON.stringify(msgs.map(m=>({role:m.role,text:m.text,err:m.err,atts:(m.atts||[]).map(a=>({name:a.name}))}))))}catch(e){}};
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function md(t){return t.split('```').map((p,i)=>{
+ if(i%2){p=p.replace(/^[^\n]*\n/,'');return '<pre><code>'+esc(p)+'</code></pre>'}
+ return esc(p).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/^#{1,4} (.*)$/gm,'<b>$1</b>').replace(/\n/g,'<br>')}).join('')}
+function render(){
+ const c=$('#chat');
+ if(!msgs.length){c.innerHTML='<div class="empty"><b>أهلاً! اسألني عن أي حاجة.</b><br>اكتب، أو اضغط 🎤 وتكلم، أو أرفق صور وفيديو وملفات من 📎 (أو اسحبها هنا).</div>';return}
+ c.innerHTML='';
+ msgs.forEach((m,i)=>{
+  const d=document.createElement('div');d.className='m '+(m.role==='user'?'u':'a')+(m.err?' err':'');
+  let h='';
+  if(m.atts&&m.atts.length)h+='<div class="chips">'+m.atts.map(a=>'<span class="chip">📄 '+esc(a.name)+'</span>').join('')+'</div>';
+  h+=md(m.text||'');
+  if(m.role!=='user'&&!m.err)h+='<br><button class="sp" data-i="'+i+'">🔊 اسمع</button>';
+  d.innerHTML=h;c.appendChild(d);
+ });
+ c.scrollTop=c.scrollHeight;
+}
+$('#chat').addEventListener('click',e=>{const b=e.target.closest('.sp');if(b)speak(msgs[+b.dataset.i].text)});
+function speak(t){
+ if(!('speechSynthesis' in window))return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t.replace(/```[\s\S]*?```/g,' ').replace(/[*#`]/g,''));
+ u.lang=/[\u0600-\u06FF]/.test(t)?'ar-SA':'en-US';speechSynthesis.speak(u);
+}
+function chips(){
+ $('#chips').innerHTML=pend.map((f,i)=>'<span class="chip">📄 '+esc(f.name)+' <small>'+(f.size/1048576).toFixed(1)+'MB</small> <b data-i="'+i+'">✕</b></span>').join('');
+}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('b');if(b){pend.splice(+b.dataset.i,1);chips()}});
+const addFiles=l=>{pend.push(...l);chips()};
+$('#att').onclick=()=>$('#fi').click();
+$('#cam').onclick=()=>$('#fc').click();
+$('#fi').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+$('#fc').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(f.length){addFiles(f)}});
+let dc=0;
+addEventListener('dragenter',e=>{e.preventDefault();dc++;$('#drop').style.display='flex'});
+addEventListener('dragleave',e=>{dc--;if(dc<=0){dc=0;$('#drop').style.display='none'}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').style.display='none';addFiles([...e.dataTransfer.files])});
+
+const TXT=/\.(txt|md|csv|tsv|json|xml|html?|css|js|ts|jsx|tsx|py|java|c|cpp|h|cs|go|rs|rb|php|sh|sql|yml|yaml|ini|log|srt|tex|swift|kt)$/i;
+const isTxt=f=>f.type.startsWith('text/')||TXT.test(f.name)||f.type==='application/json';
+const b64=f=>new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.onerror=j;x.readAsDataURL(f)});
+const st=t=>$('#st').textContent=t||'';
+async function gUpload(f,key){
+ const B='xBND';
+ const body=new Blob([`--${B}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({file:{display_name:f.name}})}\r\n--${B}\r\nContent-Type: ${f.type||'application/octet-stream'}\r\n\r\n`,f,`\r\n--${B}--`]);
+ const r=await fetch('https://generativelanguage.googleapis.com/upload/v1beta/files?key='+key,{method:'POST',headers:{'X-Goog-Upload-Protocol':'multipart','Content-Type':'multipart/related; boundary='+B},body});
+ if(!r.ok)throw new Error('فشل رفع '+f.name+': '+(await r.text()).slice(0,200));
+ let fl=(await r.json()).file;
+ for(let i=0;i<60&&fl.state==='PROCESSING';i++){
+  st('Gemini بيعالج '+f.name+'...');await new Promise(s=>setTimeout(s,3000));
+  fl=await (await fetch('https://generativelanguage.googleapis.com/v1beta/'+fl.name+'?key='+key)).json();
+ }
+ if(fl.state==='FAILED')throw new Error('Gemini مقدرش يعالج '+f.name);
+ return fl.uri;
+}
+async function prep(f){
+ const a={name:f.name,type:f.type||'application/octet-stream'};
+ if(isTxt(f)){a.kind='text';a.data=await f.text();return a}
+ if(S.p==='gemini'){
+  a.kind='media';
+  if(f.size>15e6){st('برفع '+f.name+'...');a.uri=await gUpload(f,S.k.gemini)}else a.data=await b64(f);
+  return a;
+ }
+ if(f.type.startsWith('image/')){a.kind='img';a.data='data:'+f.type+';base64,'+await b64(f);return a}
+ a.kind='skip';return a;
+}
+function gMsgs(){return msgs.filter(m=>!m.err).map(m=>{
+ const p=[];
+ (m.atts||[]).forEach(a=>{
+  if(a.kind==='text')p.push({text:'[ملف: '+a.name+']\n'+a.data});
+  else if(a.kind==='media')p.push(a.uri?{fileData:{mimeType:a.type,fileUri:a.uri}}:{inlineData:{mimeType:a.type,data:a.data}});
+  else p.push({text:'[ملف مرفق سابقاً: '+a.name+']'});
+ });
+ p.push({text:m.text||'(شوف الملفات المرفقة)'});
+ return {role:m.role==='user'?'user':'model',parts:p};
+})}
+function oMsgs(){
+ const out=[{role:'system',content:SYS}];
+ msgs.filter(m=>!m.err).forEach(m=>{
+  if(m.role!=='user'){out.push({role:'assistant',content:m.text});return}
+  const c=[];let t=m.text||'';
+  (m.atts||[]).forEach(a=>{
+   if(a.kind==='text')t='[ملف: '+a.name+']\n'+a.data+'\n\n'+t;
+   else if(a.kind==='img')c.push({type:'image_url',image_url:{url:a.data}});
+   else t='[ملف '+a.name+' مش مدعوم على المنصة دي، استخدم Gemini]\n'+t;
+  });
+  c.unshift({type:'text',text:t||'(شوف الصورة)'});
+  out.push({role:'user',content:c.length===1?c[0].text:c});
+ });
+ return out;
+}
+async function askOne(p,key){
+ if(!key)throw new Error('مفيش مفتاح');
+ let model=(S.m[p]||P[p].m||'').trim().replace(/^models\//,'').replace(/^\/+|\/+$/g,'');
+ if(!model)model=P[p].m;
+ if(p==='gemini'){
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:gMsgs()})});
+  const j=await r.json();
+  if(!r.ok){
+   const msg=j.error?.message||String(r.status);
+   if(/API key not valid/i.test(msg)&&/^(gsk_|sk-or-)/.test(key||''))throw new Error('المفتاح ده مش مفتاح Gemini — ده مفتاح منصة تانية. هات مفتاح من aistudio.google.com/apikey');
+   throw new Error(msg);
+  }
+  const t=(j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');
+  if(!t)throw new Error('مفيش رد (ممكن الفلتر منع الإجابة).');
+  return t;
+ }
+ const hasImg=msgs.some(m=>(m.atts||[]).some(a=>a.kind==='img'));
+ if(p==='groq'&&hasImg&&!S.m.groq)model=P.groq.v;
+ const r=await fetch(P[p].u,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,messages:oMsgs()})});
+ const j=await r.json();
+ if(!r.ok)throw new Error(j.error?.message||r.status);
+ return j.choices?.[0]?.message?.content||'(مفيش رد)';
+}
+const keysOf=p=>(S.k[p]||'').split(/[\s,;]+/).filter(Boolean);
+async function ask(){
+ const order=[S.p,...Object.keys(P).filter(k=>k!==S.p&&keysOf(k).length)];
+ const errs=[];
+ for(const p of order){
+  for(const key of keysOf(p)){
+   try{const a=await askOne(p,key);S.used=p;S.lastErrs=errs.slice();return a}
+   catch(e){errs.push(P[p].n+': '+e.message)}
+  }
+ }
+ S.used=S.p;S.lastErrs=errs.slice();
+ throw new Error(errs.length?errs.join('\n'):'مفيش منصة ليها مفتاح');
+}
+async function send(){
+ const t=$('#in').value.trim();
+ if(busy||(!t&&!pend.length))return;
+ if(!S.k[S.p]){openSet();st('حط مفتاح '+P[S.p].n+' الأول');return}
+ stopMic();busy=true;st('بجهّز...');
+ let atts=[];
+ try{atts=await Promise.all(pend.map(prep))}catch(e){msgs.push({role:'model',text:'⚠ '+e.message,err:1});busy=false;st();render();return}
+ msgs.push({role:'user',text:t,atts});
+ pend=[];chips();$('#in').value='';fit();render();
+ st('بيفكر...');
+ try{
+  const a=await ask();
+  msgs.push({role:'model',text:a+(S.used&&S.used!==S.p?'\n\n— رد من '+P[S.used].n+(S.lastErrs&&S.lastErrs[0]?'، لأن '+P[S.p].n+': '+String(S.lastErrs[0]).slice(0,160):''):'')});
+  if(S.spk)speak(a);
+ }catch(e){msgs.push({role:'model',text:'⚠ حصل خطأ: '+e.message+'\nلو الخطأ عن الحد اليومي أو المفتاح، غيّر المنصة من فوق أو راجع الإعدادات.',err:1})}
+ busy=false;st();sv();render();
+}
+$('#send').onclick=send;
+$('#in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!/Mobi|Android/i.test(navigator.userAgent)){e.preventDefault();send()}});
+const fit=()=>{const i=$('#in');i.style.height='auto';i.style.height=Math.min(i.scrollHeight,160)+'px'};
+$('#in').oninput=fit;
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+function stopMic(){if(rec){try{rec.stop()}catch(e){}}}
+$('#mic').onclick=()=>{
+ if(!SR){st('المتصفح مش بيدعم الكلام. جرب Chrome أو Safari.');return}
+ if(rec){stopMic();return}
+ speechSynthesis&&speechSynthesis.cancel();
+ const base=$('#in').value;
+ rec=new SR();rec.lang=S.lang;rec.interimResults=true;rec.continuous=true;
+ rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;$('#in').value=(base?base+' ':'')+s;fit()};
+ rec.onerror=e=>st('مشكلة في الميكروفون: '+e.error);
+ rec.onend=()=>{rec=null;$('#mic').classList.remove('on');if(S.auto&&$('#in').value.trim())send()};
+ rec.start();$('#mic').classList.add('on');st('سامعك... اضغط 🎤 تاني لما تخلص');
+};
+
+function fillProv(){$('#prov').innerHTML=Object.keys(P).map(k=>'<option value="'+k+'"'+(k===S.p?' selected':'')+'>'+P[k].n+'</option>').join('')}
+$('#prov').onchange=e=>{S.p=e.target.value;sv();if(!S.k[S.p])openSet()};
+function keyInputs(k){
+ const arr=keysOf(k); const list=arr.length?arr:[''];
+ return list.map(function(v,i){return '<div class="kr"><input type="text" data-k="'+k+'" placeholder="API key '+(i+1)+'" value="'+esc(v)+'"><button type="button" class="cpk">نسخ</button></div>'}).join('')
+  +'<button type="button" class="addk" data-k="'+k+'" style="margin:4px 0 0;padding:6px 10px;border-radius:8px;border:1px dashed currentColor;background:transparent;color:inherit;font:inherit;cursor:pointer;opacity:.8">+ مفتاح تاني</button>';
+}
+function openSet(){
+ $('#keys').innerHTML='<button type="button" id="eyeball" style="margin:0 0 8px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;cursor:pointer;opacity:.85">إخفاء المفاتيح</button>'
+  +Object.keys(P).map(function(k){
+  return '<div class="f"><b>'+P[k].n+'</b>'+keyInputs(k)
+   +'<input type="text" data-m="'+k+'" list="dl-'+k+'" placeholder="الموديل (اختياري): '+P[k].m+'" value="'+esc(S.m[k]||'')+'">'
+   +'<datalist id="dl-'+k+'">'+DL[k].map(function(x){return '<option value="'+x+'">'}).join('')+'</datalist>'
+   +'<a href="'+P[k].l+'" target="_blank" rel="noopener">هات مفتاح مجاني</a></div>';
+ }).join('');
+ $('#lang').value=S.lang;$('#spk').checked=!!S.spk;$('#auto').checked=!!S.auto;
+ $('#dlg').showModal();
+}
+$('#keys').addEventListener('click',function(e){
+ const cp=e.target.closest('.cpk');
+ if(cp){const inp=cp.parentNode.querySelector('input');const v=(inp&&inp.value||'').trim();
+  if(!v){cp.textContent='فاضي';setTimeout(function(){cp.textContent='نسخ'},1200);return}
+  const done=function(){cp.textContent='تم النسخ';cp.classList.add('ok');setTimeout(function(){cp.textContent='نسخ';cp.classList.remove('ok')},1500)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done).catch(function(){inp.select();document.execCommand('copy');done()})}
+  else{inp.select();document.execCommand('copy');done()}
+  return}
+ const eye=e.target.closest('#eyeball');
+ if(eye){const ins=[].slice.call(document.querySelectorAll('#keys [data-k]'));const hide=ins[0]&&ins[0].type==='text';
+  ins.forEach(function(i){i.type=hide?'password':'text'});eye.textContent=hide?'إظهار المفاتيح':'إخفاء المفاتيح';return}
+ const b=e.target.closest('.addk'); if(!b)return;
+ const k=b.dataset.k; const wrap=b.parentNode;
+ const row=document.createElement('div'); row.className='kr';
+ const inp=document.createElement('input');
+ inp.type='text'; inp.dataset.k=k; inp.placeholder='API key '+(wrap.querySelectorAll('[data-k="'+k+'"]').length+1);
+ const cb=document.createElement('button'); cb.type='button'; cb.className='cpk'; cb.textContent='نسخ';
+ row.appendChild(inp); row.appendChild(cb);
+ wrap.insertBefore(row,b); inp.focus();
+});
+$('#gear').onclick=openSet;
+$('#ok').onclick=()=>{
+ document.querySelectorAll('[data-k]').forEach(i=>{i._v=i.value.trim()});
+ Object.keys(P).forEach(function(k){const ins=[...document.querySelectorAll('[data-k="'+k+'"]')];if(ins.length)S.k[k]=ins.map(function(i){return i._v}).filter(Boolean).join('\n')});
+ document.querySelectorAll('[data-m]').forEach(i=>S.m[i.dataset.m]=i.value.trim());
+ S.lang=$('#lang').value;S.spk=$('#spk').checked;S.auto=$('#auto').checked;
+ sv();$('#dlg').close();
+};
+$('#new').onclick=()=>{if(msgs.length&&!confirm('تبدأ محادثة جديدة؟'))return;msgs=[];pend=[];chips();sv();render()};
+fillProv();render();
+if(!S.k[S.p])setTimeout(openSet,300);
+</script>
+</body>
+</html>
